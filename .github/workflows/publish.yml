@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 concurrency:
@@ -18,26 +18,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack site
-        run: |
-          mkdir -p dist
-          unzip -oq crochet-site.zip -d dist
-          ls dist
-      - name: Commit unpacked files
-        continue-on-error: true
-        run: |
-          if [ ! -f .unpacked ]; then
-            cp -r dist/. .
-            touch .unpacked
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "Unpack Crochella site files"
-            git push
-          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .
       - id: deploy
         uses: actions/deploy-pages@v4
